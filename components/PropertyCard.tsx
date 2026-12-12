@@ -3,7 +3,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { useState } from "react"
 import type { Property } from "@/lib/data"
-import { formatPrice, pingToM2 } from "@/lib/data"
+import { formatPrice, pingToM2, isHighlighted } from "@/lib/data"
 import { useLang } from "@/context/LangContext"
 import { useFavorites } from "@/hooks/useFavorites"
 import { Home, Star, Camera, Heart, MapPin, BedDouble, ShowerHead, Ruler, Building2 } from "lucide-react"
@@ -77,7 +77,7 @@ export default function PropertyCard({ property: p }: { property: Property }) {
                 {t.new}
               </span>
             )}
-            {p.is_featured && (
+            {isHighlighted(p) && (
               <span className="bg-amber-400 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm inline-flex items-center gap-1">
                 <Star size={10} strokeWidth={2.5} fill="currentColor" /> {t.featured}
               </span>

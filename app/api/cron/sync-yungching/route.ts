@@ -57,6 +57,25 @@ export async function GET(req: NextRequest) {
       }).catch(e => console.error("sync_record error:", e))
     }
 
+    // Đồng bộ giá: tin còn rao → cập nhật giá mới. DB trigger tự ghi lịch sử giá và gắn price_dropped_at khi giá giảm
+    // (badge "Nổi bật" trên website). dropped = 永慶 đang hiện giá gạch → cũng tính là đã giảm giá.
+    let priceChanges: { id: string; old_price: number | null; new_price: number; flagged: boolean }[] = []
+    if (!dry) {
+      const items = live
+        .map(c => ({ c, r: results.get(String(c.queue_id))! }))
+        .filter(({ r }) => (r.price ?? 0) > 0)
+        .map(({ c, r }) => ({ id: c.property_id, price: r.price, price_per_ping: r.price_per_ping ?? null, dropped: !!r.dropped, exclusive: !!r.exclusive }))
+      if (items.length) {
+        priceChanges = await sbRpc<typeof priceChanges>("import_sync_prices", { p_password: token, p_items: items })
+          .catch(e => { console.error("sync_prices error:", e); return [] })
+        if (priceChanges.length) {
+          revalidatePath("/")
+          revalidatePath("/listings")
+          for (const ch of priceChanges) revalidatePath(`/listings/${ch.id}`)
+        }
+      }
+    }
+
     // Xác nhận lần 2 cho các tin nghi đã gỡ
     if (gone.length) {
       await sleep(3000)
@@ -114,6 +133,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       ok: true, dry, checked: cands.length, live: live.length, gone: gone.length,
       unknown: unknown.length, removed: removed.length, aborted, pois: poiDone,
+      priceChanged: priceChanges.filter(c => c.old_price !== c.new_price).length,
+      priceDropped: priceChanges.filter(c => c.flagged).length,
     })
   } catch (err: any) {
     console.error("cron sync-yungching error:", err)

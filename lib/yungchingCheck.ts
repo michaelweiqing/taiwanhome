@@ -5,8 +5,27 @@
 // (vd "物件不存在", "物件已下架"). Mọi tình huống khác — 403/429 (bị chặn), 5xx, hết giờ, lỗi mạng,
 // bị chuyển hướng sang trang khác, trang lạ — đều là "unknown": KHÔNG được gỡ tin trên website.
 
+import { parseYungching } from "@/lib/listingImport"
+
 export type YcState = "live" | "gone" | "unknown"
-export interface YcResult { state: YcState; status?: number; detail?: string }
+// price / price_per_ping: giá hiện tại (萬, 萬/坪) đọc từ trang khi tin còn rao.
+// dropped: trang 永慶 đang hiện giá gạch (giá gốc → giá giảm), vd "1,680萬 82萬 1,598 萬 單價"
+// exclusive: trang có nhãn "專任委託" (ký độc quyền)
+export interface YcResult { state: YcState; status?: number; detail?: string; price?: number; price_per_ping?: number | null; dropped?: boolean; exclusive?: boolean }
+
+// 3 con số "萬" liền nhau ngay trước "單價" = giá gốc, số tiền giảm, giá mới (萬 = 萬, 單價 = 單價)
+const DROP_RE = /[\d,]+(?:\.\d+)?\s*萬\s*[\d,]+(?:\.\d+)?\s*萬\s*[\d,]+(?:\.\d+)?\s*萬\s*單價/
+// Nhãn "專任委託" (專任委託) chỉ xuất hiện trên tin ký độc quyền
+const EXCLUSIVE_RE = /專任委託/
+function readPrice(html: string, url: string): Pick<YcResult, "price" | "price_per_ping" | "dropped" | "exclusive"> {
+  try {
+    const d = parseYungching(html, url)
+    const flat = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")
+    return { price: d.price || undefined, price_per_ping: d.price_per_ping ?? null, dropped: DROP_RE.test(flat), exclusive: EXCLUSIVE_RE.test(flat) }
+  } catch {
+    return {}
+  }
+}
 
 const HEADERS = {
   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36",
@@ -32,7 +51,7 @@ export async function checkYungchingUrl(url: string, timeoutMs = 20000): Promise
     const title = html.match(/<title>([^<]*)<\/title>/i)?.[1] ?? ""
     const stillHouseUrl = /\/house\/\d+/.test(res.url)
 
-    if (res.status === 200 && stillHouseUrl && html.includes(BOOK_BUTTON)) return { state: "live", status: 200 }
+    if (res.status === 200 && stillHouseUrl && html.includes(BOOK_BUTTON)) return { state: "live", status: 200, ...readPrice(html, res.url || url) }
     if (res.status === 404 && GONE_TITLE.test(title)) return { state: "gone", status: 404 }
     return { state: "unknown", status: res.status, detail: stillHouseUrl ? "trang không nhận diện được" : `chuyển hướng tới ${res.url}` }
   } catch (e: any) {

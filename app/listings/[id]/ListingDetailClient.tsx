@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase-browser"
 import type { Property } from "@/lib/data"
-import { formatPrice, pingToM2 } from "@/lib/data"
+import { formatPrice, pingToM2, isHighlighted } from "@/lib/data"
 import { useLang } from "@/context/LangContext"
 import { useFavorites } from "@/hooks/useFavorites"
 import ImageGallery from "@/components/ImageGallery"
@@ -260,7 +260,7 @@ export default function ListingDetailClient({ property: p, similar, pois }: Prop
               {p.listing_type==="rent" ? t.forRent : t.forSale}
             </span>
             {p.is_new && <span className="bg-red-100 text-red-600 text-xs font-bold px-3 py-1 rounded-full">{t.new}</span>}
-            {p.is_featured && <span className="bg-amber-100 text-amber-600 text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1"><Star size={11} strokeWidth={2.5} fill="currentColor" /> {t.featured}</span>}
+            {isHighlighted(p) && <span className="bg-amber-100 text-amber-600 text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1"><Star size={11} strokeWidth={2.5} fill="currentColor" /> {t.featured}</span>}
             <span className="bg-gray-100 text-gray-500 text-xs px-3 py-1 rounded-full">{propType}</span>
             <span className="bg-gray-100 text-gray-400 text-xs px-3 py-1 rounded-full font-mono">ID: {p.id}</span>
           </div>

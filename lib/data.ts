@@ -46,6 +46,8 @@ export interface Property {
   agent_company?: string | null       // 公司名稱
   is_new: boolean
   is_featured: boolean
+  is_exclusive?: boolean              // Ký độc quyền 專任/專簽 (trigger DB tự gắn theo tiêu đề/đặc điểm)
+  price_dropped_at?: string | null    // Lần gần nhất giá bán giảm (trigger DB + cron đồng bộ giá 永慶)
   parking: boolean
   parking_type?: string | null        // 停車方式: flat | mechanical | flat_mechanical | other
   parking_type_other?: string | null  // Khi parking_type = "other"
@@ -119,6 +121,11 @@ export async function getAllProperties(): Promise<Property[]> {
   return [...admin, ...user].sort((a, b) =>
     new Date(b.posted_at).getTime() - new Date(a.posted_at).getTime()
   )
+}
+
+// "Nổi bật" = nhà bán ký độc quyền (專任/專簽) hoặc có lịch sử giảm giá
+export function isHighlighted(p: Pick<Property, "listing_type" | "is_exclusive" | "price_dropped_at">): boolean {
+  return p.listing_type === "buy" && (!!p.is_exclusive || !!p.price_dropped_at)
 }
 
 export async function getFeaturedProperties(): Promise<Property[]> {
