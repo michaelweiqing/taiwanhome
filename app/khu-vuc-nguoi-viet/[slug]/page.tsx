@@ -50,7 +50,7 @@ export default async function VnCommunityDetailPage(
     return acc
   }, {})
   const CATEGORY_ORDER: VnPlaceCategory[] = [
-    "market", "restaurant", "shop", "cafe", "church", "hospital", "university", "industrial_zone", "bus_stop",
+    "market", "restaurant", "shop", "cafe", "beauty", "church", "hospital", "university", "industrial_zone", "bus_stop",
   ]
 
   const jsonLd = {
