@@ -32,7 +32,7 @@ export default function AdminImportClient() {
   const [tab, setTab] = useState<Tab>("active")
   const [rows, setRows] = useState<QueueRow[]>([])
   const [loading, setLoading] = useState(false)
-  const [perDay, setPerDay] = useState(10)
+  const [perDay, setPerDay] = useState(200)
   const [links, setLinks] = useState("")
   const [confirmOk, setConfirmOk] = useState(false)
   const [progress, setProgress] = useState<string[]>([])
@@ -380,7 +380,7 @@ export default function AdminImportClient() {
             Tự đăng mỗi ngày:
             <select value={perDay} onChange={e => savePerDay(Number(e.target.value))}
               className="border border-gray-200 rounded-lg px-2 py-1 text-xs">
-              {[0, 1, 2, 3, 5, 8, 10, 15, 20].map(v => <option key={v} value={v}>{v === 0 ? "Tạm dừng" : `${v} căn`}</option>)}
+              {[0, 10, 20, 50, 100, 150, 200, 300, 400, 500].map(v => <option key={v} value={v}>{v === 0 ? "Tạm dừng" : `${v} căn`}</option>)}
             </select>
           </label>
         </div>
