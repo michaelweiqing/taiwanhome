@@ -13,18 +13,30 @@ import {
 
 const DISTRICTS_ZH = ["北區","南區","西區","東區","北屯區","南屯區","西屯區","太平區","大里區","霧峰區","烏日區","大肚區","龍井區","梧棲區","清水區","沙鹿區","神岡區","大雅區","潭子區","豐原區","石岡區","東勢區","新社區","和平區","后里區"]
 
+// Khu vực nhận đăng tin: chỉ 苗栗縣 / 台中市 / 彰化縣 / 南投縣
 const CITIES = [
-  { zh:"新北市", vi:"Tân Bắc" },
-  { zh:"桃園市", vi:"Đào Viên" },
+  { zh:"苗栗縣", vi:"Miêu Lật" },
   { zh:"台中市", vi:"Đài Trung" },
   { zh:"彰化縣", vi:"Chương Hóa" },
-  { zh:"台南市", vi:"Đài Nam" },
-  { zh:"高雄市", vi:"Cao Hùng" },
-  { zh:"新竹市", vi:"Tân Trúc" },
-  { zh:"新竹縣", vi:"Huyện Tân Trúc" },
+  { zh:"南投縣", vi:"Nam Đầu" },
 ]
 
 const DISTRICTS: Record<string, { zh: string; vi: string }[]> = {
+  "苗栗縣": [
+    {zh:"苗栗市",vi:"Miêu Lật"},{zh:"頭份市",vi:"Đầu Phần"},{zh:"竹南鎮",vi:"Trúc Nam"},
+    {zh:"後龍鎮",vi:"Hậu Long"},{zh:"通霄鎮",vi:"Thông Tiêu"},{zh:"苑裡鎮",vi:"Uyển Lý"},
+    {zh:"卓蘭鎮",vi:"Trác Lan"},{zh:"造橋鄉",vi:"Tạo Kiều"},{zh:"西湖鄉",vi:"Tây Hồ"},
+    {zh:"頭屋鄉",vi:"Đầu Ốc"},{zh:"公館鄉",vi:"Công Quán"},{zh:"銅鑼鄉",vi:"Đồng La"},
+    {zh:"三義鄉",vi:"Tam Nghĩa"},{zh:"大湖鄉",vi:"Đại Hồ"},{zh:"獅潭鄉",vi:"Sư Đàm"},
+    {zh:"三灣鄉",vi:"Tam Loan"},{zh:"南庄鄉",vi:"Nam Trang"},{zh:"泰安鄉",vi:"Thái An"},
+  ],
+  "南投縣": [
+    {zh:"南投市",vi:"Nam Đầu"},{zh:"埔里鎮",vi:"Bộ Lý"},{zh:"草屯鎮",vi:"Thảo Đồn"},
+    {zh:"竹山鎮",vi:"Trúc Sơn"},{zh:"集集鎮",vi:"Tập Tập"},{zh:"名間鄉",vi:"Danh Gian"},
+    {zh:"鹿谷鄉",vi:"Lộc Cốc"},{zh:"中寮鄉",vi:"Trung Liêu"},{zh:"魚池鄉",vi:"Ngư Trì"},
+    {zh:"國姓鄉",vi:"Quốc Tính"},{zh:"水里鄉",vi:"Thủy Lý"},{zh:"信義鄉",vi:"Tín Nghĩa"},
+    {zh:"仁愛鄉",vi:"Nhân Ái"},
+  ],
   "台北市": [
     {zh:"中正區",vi:"Trung Chính"},{zh:"大安區",vi:"Đại An"},{zh:"信義區",vi:"Tín Nghĩa"},
     {zh:"松山區",vi:"Tùng Sơn"},{zh:"內湖區",vi:"Nội Hồ"},{zh:"士林區",vi:"Sĩ Lâm"},
@@ -104,6 +116,7 @@ const CITY_CENTER: Record<string, { lat: number; lng: number }> = {
   "桃園市": { lat: 24.9936, lng: 121.3010 }, "新竹市": { lat: 24.8138, lng: 120.9675 },
   "新竹縣": { lat: 24.8387, lng: 121.0178 },
   "台中市": { lat: 24.1477, lng: 120.6736 }, "彰化縣": { lat: 24.0810, lng: 120.5388 },
+  "苗栗縣": { lat: 24.5602, lng: 120.8214 }, "南投縣": { lat: 23.9097, lng: 120.6838 },
   "台南市": { lat: 22.9999, lng: 120.2270 }, "高雄市": { lat: 22.6273, lng: 120.3014 },
 }
 
@@ -891,6 +904,8 @@ export default function SubmitForm({ editId }: { editId?: string } = {}) {
           <select value={city} onChange={e => { setCity(e.target.value); setForm(f => ({...f, district: ""})) }}
             className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-red-400">
             <option value="">{lang==="zh" ? "選擇城市" : "Chọn thành phố"}</option>
+            {/* Tin cũ đăng ở thành phố ngoài khu vực phục vụ: vẫn hiện thành phố đó khi sửa tin */}
+            {city && !CITIES.some(c => c.zh === city) && <option value={city}>{city}</option>}
             {CITIES.map(c => <option key={c.zh} value={c.zh}>{lang==="zh" ? c.zh : `${c.vi} (${c.zh})`}</option>)}
           </select>
         </div>

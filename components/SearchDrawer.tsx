@@ -5,16 +5,12 @@ import { useLang } from "@/context/LangContext"
 import { Search } from "lucide-react"
 import DistrictMultiSelect from "@/components/DistrictMultiSelect"
 
+// Khu vực phục vụ: chỉ 苗栗縣 / 台中市 / 彰化縣 / 南投縣
 const CITIES = [
-  { zh:"桃園市", vi:"Đào Viên",   slug:"桃園市" },
-  { zh:"新竹市", vi:"Tân Trúc",   slug:"新竹市" },
-  { zh:"新竹縣", vi:"Huyện Tân Trúc", slug:"新竹縣" },
   { zh:"苗栗縣", vi:"Miêu Lật",   slug:"苗栗縣" },
   { zh:"台中市", vi:"Đài Trung",  slug:"台中市" },
   { zh:"彰化縣", vi:"Chương Hóa", slug:"彰化縣" },
   { zh:"南投縣", vi:"Nam Đầu",    slug:"南投縣" },
-  { zh:"台南市", vi:"Đài Nam",    slug:"台南市" },
-  { zh:"高雄市", vi:"Cao Hùng",   slug:"高雄市" },
 ]
 
 const DISTRICTS: Record<string, { zh: string; vi: string }[]> = {

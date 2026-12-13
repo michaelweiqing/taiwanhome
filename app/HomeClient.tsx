@@ -29,17 +29,13 @@ const CITIES: { zh: string; vi: string; Icon: LucideIcon; n: number; slug: strin
   { zh:"高雄市", vi:"Cao Hùng",  Icon:Waves,       n:2710, slug:"高雄市" },
 ]
 
-// Danh sách thành phố trong thanh tìm kiếm (không có Đài Bắc; có thêm Tân Trúc huyện)
+// Khu vực phục vụ: chỉ 苗栗縣 / 台中市 / 彰化縣 / 南投縣 (thanh tìm kiếm Thuê/Mua + Thành phố phổ biến)
+const SERVICE_CITIES = ["苗栗縣", "台中市", "彰化縣", "南投縣"]
 const SEARCH_CITIES: { zh: string; vi: string }[] = [
-  { zh:"桃園市", vi:"Đào Viên" },
-  { zh:"新竹市", vi:"Tân Trúc" },
-  { zh:"新竹縣", vi:"Huyện Tân Trúc" },
   { zh:"苗栗縣", vi:"Miêu Lật" },
   { zh:"台中市", vi:"Đài Trung" },
   { zh:"彰化縣", vi:"Chương Hóa" },
   { zh:"南投縣", vi:"Nam Đầu" },
-  { zh:"台南市", vi:"Đài Nam" },
-  { zh:"高雄市", vi:"Cao Hùng" },
 ]
 
 const DISTRICTS: Record<string, { zh: string; vi: string }[]> = {
@@ -600,7 +596,7 @@ export default function HomeClient({ sales, rentals = [], reels, vnCommunities, 
             {lang==="zh" ? "熱門城市" : "Thành phố phổ biến"}
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {CITIES.filter(c => c.zh !== "台北市").map(c => (
+            {SERVICE_CITIES.map(zh => CITIES.find(c => c.zh === zh)!).map(c => (
               <Link key={c.zh} href={`/listings?city=${encodeURIComponent(c.zh === "新竹市" ? "新竹市,新竹縣" : c.slug)}`}
                 className="bg-white rounded-2xl p-4 text-center border border-gray-100 hover:border-red-200 hover:shadow-md transition group">
                 <c.Icon size={28} strokeWidth={1.8} className="mx-auto mb-2 text-red-500 group-hover:scale-110 transition" />
